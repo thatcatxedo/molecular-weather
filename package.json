@@ -1,0 +1,23 @@
+{
+  "name": "molecular-weather",
+  "version": "0.1.0",
+  "description": "Weather data collection and visualization using PocketBase backend",
+  "type": "module",
+  "scripts": {
+    "collector": "cd collector && npm start",
+    "dashboard": "cd dashboard && npm run dev",
+    "lint": "eslint ."
+  },
+  "keywords": [
+    "weather",
+    "pocketbase",
+    "dashboard",
+    "visualization"
+  ],
+  "author": "",
+  "license": "MIT",
+  "workspaces": [
+    "collector",
+    "dashboard"
+  ]
+}

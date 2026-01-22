@@ -1,0 +1,47 @@
+services:
+  collector:
+    build:
+      context: ./collector
+      dockerfile: Dockerfile
+    container_name: molecular-weather-collector
+    restart: unless-stopped
+    environment:
+      - POCKETBASE_URL=${POCKETBASE_URL:-https://molecular-weather.pockethost.io/}
+      - POCKETBASE_EMAIL=${POCKETBASE_EMAIL}
+      - POCKETBASE_PASSWORD=${POCKETBASE_PASSWORD}
+      - POCKETBASE_ADMIN=${POCKETBASE_ADMIN:-false}
+      - WEATHER_API_PROVIDER=${WEATHER_API_PROVIDER:-openweathermap}
+      - WEATHER_API_KEY=${WEATHER_API_KEY}
+      - COLLECTION_INTERVAL=${COLLECTION_INTERVAL:-300000}
+      - DEFAULT_LOCATIONS=${DEFAULT_LOCATIONS:-New York:40.7128:-74.0060,London:51.5074:-0.1278,Tokyo:35.6762:139.6503}
+    networks:
+      - molecular-weather
+    healthcheck:
+      test: ["CMD", "node", "-e", "process.exit(0)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  dashboard:
+    build:
+      context: ./dashboard
+      dockerfile: Dockerfile
+      args:
+        - VITE_POCKETBASE_URL=${POCKETBASE_URL:-https://molecular-weather.pockethost.io/}
+    container_name: molecular-weather-dashboard
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    networks:
+      - molecular-weather
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:80"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    depends_on:
+      - collector
+
+networks:
+  molecular-weather:
+    driver: bridge
