@@ -1,7 +1,7 @@
 import { Cloud, Droplets, Wind, Gauge } from 'lucide-react';
 import { format } from 'date-fns';
 
-export default function CurrentWeatherCard({ location, weather }) {
+export default function CurrentWeatherCard({ location, weather, useFahrenheit = true }) {
   if (!weather) {
     return (
       <div className="card">
@@ -22,10 +22,16 @@ export default function CurrentWeatherCard({ location, weather }) {
         </div>
         <div style={{ textAlign: 'right' }}>
           <div style={{ fontSize: '3rem', fontWeight: '700', lineHeight: 1 }}>
-            {Math.round(weather.temperature)}°
+            {useFahrenheit 
+              ? `${Math.round((weather.temperature * 9/5) + 32)}°F`
+              : `${Math.round(weather.temperature)}°C`
+            }
           </div>
           <div style={{ fontSize: '0.875rem', color: 'var(--color-text-secondary)' }}>
-            {weather.temperature_unit === 'C' ? 'Celsius' : 'Fahrenheit'}
+            {useFahrenheit 
+              ? `${Math.round(weather.temperature)}°C`
+              : `${Math.round((weather.temperature * 9/5) + 32)}°F`
+            }
           </div>
         </div>
       </div>

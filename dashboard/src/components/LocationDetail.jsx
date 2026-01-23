@@ -28,7 +28,7 @@ ChartJS.register(
   Filler
 );
 
-export default function LocationDetail({ location, currentWeather, onBack }) {
+export default function LocationDetail({ location, currentWeather, onBack, useFahrenheit = true }) {
   const [history, setHistory] = useState([]);
   const [loading, setLoading] = useState(true);
   const [days, setDays] = useState(7);
@@ -47,6 +47,9 @@ export default function LocationDetail({ location, currentWeather, onBack }) {
     fetchHistory();
   }, [location.name, days]);
 
+  // Convert Celsius to Fahrenheit
+  const toF = (c) => (c * 9/5) + 32;
+
   // Process data for daily aggregates
   const getDailyData = () => {
     if (!history.length) return [];
@@ -64,7 +67,8 @@ export default function LocationDetail({ location, currentWeather, onBack }) {
         });
       }
       const dayData = dailyMap.get(day);
-      dayData.temps.push(record.temperature);
+      // Store temperature in the selected unit
+      dayData.temps.push(useFahrenheit ? toF(record.temperature) : record.temperature);
       if (record.humidity) dayData.humidity.push(record.humidity);
       dayData.descriptions.push(record.description || '');
     });
@@ -85,11 +89,12 @@ export default function LocationDetail({ location, currentWeather, onBack }) {
   const dailyData = getDailyData();
 
   // Temperature chart data
+  const tempUnit = useFahrenheit ? '°F' : '°C';
   const tempChartData = {
     labels: dailyData.map(d => format(new Date(d.date), 'MMM d')),
     datasets: [
       {
-        label: 'High',
+        label: `High (${tempUnit})`,
         data: dailyData.map(d => d.maxTemp),
         borderColor: '#f59e0b',
         backgroundColor: 'rgba(245, 158, 11, 0.1)',
@@ -97,7 +102,7 @@ export default function LocationDetail({ location, currentWeather, onBack }) {
         fill: false,
       },
       {
-        label: 'Low',
+        label: `Low (${tempUnit})`,
         data: dailyData.map(d => d.minTemp),
         borderColor: '#3b82f6',
         backgroundColor: 'rgba(59, 130, 246, 0.1)',
@@ -105,7 +110,7 @@ export default function LocationDetail({ location, currentWeather, onBack }) {
         fill: false,
       },
       {
-        label: 'Average',
+        label: `Average (${tempUnit})`,
         data: dailyData.map(d => d.avgTemp),
         borderColor: '#10b981',
         backgroundColor: 'rgba(16, 185, 129, 0.2)',
@@ -210,10 +215,16 @@ export default function LocationDetail({ location, currentWeather, onBack }) {
               <Thermometer size={24} style={{ color: 'var(--color-primary)' }} />
               <div>
                 <div style={{ fontSize: '1.5rem', fontWeight: '700' }}>
-                  {Math.round(currentWeather.temperature)}°C
+                  {useFahrenheit 
+                    ? `${Math.round(toF(currentWeather.temperature))}°F`
+                    : `${Math.round(currentWeather.temperature)}°C`
+                  }
                 </div>
                 <div style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>
-                  {Math.round(currentWeather.temperature * 9/5 + 32)}°F
+                  {useFahrenheit 
+                    ? `${Math.round(currentWeather.temperature)}°C`
+                    : `${Math.round(toF(currentWeather.temperature))}°F`
+                  }
                 </div>
               </div>
             </div>
@@ -288,9 +299,9 @@ export default function LocationDetail({ location, currentWeather, onBack }) {
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--color-border)' }}>
                   <th style={{ textAlign: 'left', padding: '0.75rem', color: 'var(--color-text-muted)' }}>Date</th>
-                  <th style={{ textAlign: 'right', padding: '0.75rem', color: 'var(--color-text-muted)' }}>High</th>
-                  <th style={{ textAlign: 'right', padding: '0.75rem', color: 'var(--color-text-muted)' }}>Low</th>
-                  <th style={{ textAlign: 'right', padding: '0.75rem', color: 'var(--color-text-muted)' }}>Avg</th>
+                  <th style={{ textAlign: 'right', padding: '0.75rem', color: 'var(--color-text-muted)' }}>High {tempUnit}</th>
+                  <th style={{ textAlign: 'right', padding: '0.75rem', color: 'var(--color-text-muted)' }}>Low {tempUnit}</th>
+                  <th style={{ textAlign: 'right', padding: '0.75rem', color: 'var(--color-text-muted)' }}>Avg {tempUnit}</th>
                   <th style={{ textAlign: 'center', padding: '0.75rem', color: 'var(--color-text-muted)' }}>Snow</th>
                   <th style={{ textAlign: 'center', padding: '0.75rem', color: 'var(--color-text-muted)' }}>Rain</th>
                 </tr>

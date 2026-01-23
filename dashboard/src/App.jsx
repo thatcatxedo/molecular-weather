@@ -12,6 +12,7 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [lastUpdated, setLastUpdated] = useState(null);
+  const [useFahrenheit, setUseFahrenheit] = useState(true); // Default to Fahrenheit
 
   const handleLogin = async (email, password) => {
     await login(email, password);
@@ -76,6 +77,19 @@ function App() {
             Molecular Weather
           </h1>
           <div style={{ display: 'flex', gap: '0.5rem' }}>
+            <button 
+              onClick={() => setUseFahrenheit(!useFahrenheit)}
+              style={{ 
+                display: 'flex', 
+                alignItems: 'center', 
+                gap: '0.5rem',
+                background: 'var(--color-bg-card)',
+                fontWeight: '600'
+              }}
+              title="Toggle temperature unit"
+            >
+              °{useFahrenheit ? 'F' : 'C'}
+            </button>
             <button onClick={fetchData} disabled={loading} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <RefreshCw size={16} style={{ animation: loading ? 'spin 1s linear infinite' : 'none' }} />
               Refresh
@@ -113,6 +127,7 @@ function App() {
           location={allWeatherData.find(d => d.location.name === selectedLocation)?.location}
           currentWeather={allWeatherData.find(d => d.location.name === selectedLocation)?.weather}
           onBack={() => setSelectedLocation(null)}
+          useFahrenheit={useFahrenheit}
         />
       ) : (
         <>
@@ -132,6 +147,7 @@ function App() {
                   <CurrentWeatherCard
                     location={item.location}
                     weather={item.weather}
+                    useFahrenheit={useFahrenheit}
                   />
                 </div>
               ))}
